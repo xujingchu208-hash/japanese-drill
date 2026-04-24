@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日本語文法練習</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: -apple-system, “Hiragino Sans”, “Yu Gothic”, sans-serif;
+background: #F2F2F7;
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+
+#app { width: 100%; max-width: 480px; }
+
+/* ── MENU ── */
+.menu-card {
+background: #fff;
+border-radius: 20px;
+padding: 32px 24px;
+box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+.menu-title {
+font-size: 22px;
+font-weight: 700;
+color: #1C1C1E;
+margin-bottom: 4px;
+}
+.menu-sub {
+font-size: 13px;
+color: #8E8E93;
+margin-bottom: 28px;
+}
+.menu-section-label {
+font-size: 11px;
+font-weight: 600;
+color: #8E8E93;
+letter-spacing: 1px;
+text-transform: uppercase;
+margin-bottom: 10px;
+margin-top: 20px;
+}
+.menu-btn {
+display: flex;
+align-items: center;
+justify-content: space-between;
+width: 100%;
+padding: 16px 18px;
+background: #F2F2F7;
+border: none;
+border-radius: 14px;
+font-size: 15px;
+font-weight: 600;
+color: #1C1C1E;
+cursor: pointer;
+margin-bottom: 10px;
+transition: background 0.15s;
+}
+.menu-btn:hover { background: #E5E5EA; }
+.menu-btn .badge {
+font-size: 12px;
+font-weight: 600;
+background: #007AFF;
+color: #fff;
+border-radius: 20px;
+padding: 2px 10px;
+}
+.menu-btn .badge.red { background: #FF3B30; }
+.menu-btn .badge.green { background: #34C759; }
+.menu-btn .badge.orange { background: #FF9500; }
+.wrong-count-banner {
+background: #FFF3F3;
+border: 1px solid #FFD0D0;
+border-radius: 12px;
+padding: 12px 16px;
+font-size: 13px;
+color: #FF3B30;
+font-weight: 600;
+margin-bottom: 10px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+/* ── DRILL CARD ── */
+.drill-card {
+background: #fff;
+border-radius: 20px;
+padding: 24px 20px;
+box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+.drill-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 8px;
+}
+.drill-mode-label {
+font-size: 12px;
+font-weight: 600;
+color: #8E8E93;
+letter-spacing: 0.5px;
+}
+.drill-progress-text { font-size: 12px; color: #8E8E93; }
+.progress-bar {
+height: 4px;
+background: #E5E5EA;
+border-radius: 2px;
+margin-bottom: 14px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: #007AFF;
+border-radius: 2px;
+transition: width 0.3s ease;
+}
+.score-row {
+display: flex;
+gap: 12px;
+margin-bottom: 20px;
+}
+.score-chip {
+font-size: 12px;
+font-weight: 600;
+padding: 4px 10px;
+border-radius: 20px;
+}
+.score-chip.correct { background: #E8F8ED; color: #34C759; }
+.score-chip.wrong { background: #FFF0F0; color: #FF3B30; }
+
+.question-box {
+min-height: 90px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 8px;
+}
+.sentence {
+font-size: 19px;
+line-height: 1.9;
+color: #1C1C1E;
+text-align: center;
+font-weight: 500;
+}
+.blank {
+display: inline-block;
+min-width: 72px;
+border-bottom: 2.5px solid #007AFF;
+text-align: center;
+font-weight: 700;
+padding-bottom: 1px;
+transition: color 0.2s, border-color 0.2s;
+}
+.blank.correct { color: #34C759; border-color: #34C759; }
+.blank.wrong { color: #FF3B30; border-color: #FF3B30; }
+
+.translation-hint {
+font-size: 12px;
+color: #AEAEB2;
+text-align: center;
+margin-bottom: 20px;
+font-style: italic;
+}
+
+.choices {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-bottom: 14px;
+justify-content: center;
+}
+.choice-btn {
+padding: 12px 18px;
+border-radius: 12px;
+font-size: 15px;
+font-weight: 700;
+cursor: pointer;
+background: #F2F2F7;
+border: 2px solid transparent;
+color: #1C1C1E;
+transition: all 0.15s;
+min-width: 80px;
+}
+.choice-btn:hover:not(:disabled) { background: #E5E5EA; }
+.choice-btn.selected-correct { background: #E8F8ED; color: #34C759; border-color: #34C759; }
+.choice-btn.selected-wrong { background: #FFF0F0; color: #FF3B30; border-color: #FF3B30; }
+.choice-btn.show-correct { background: #E8F8ED; color: #34C759; border-color: #34C759; }
+
+.hint-box {
+font-size: 12px;
+color: #8E8E93;
+text-align: center;
+margin-bottom: 12px;
+}
+
+.explanation-box {
+border-radius: 12px;
+padding: 14px 16px;
+font-size: 13px;
+line-height: 1.7;
+margin-bottom: 16px;
+display: flex;
+gap: 10px;
+align-items: flex-start;
+}
+.explanation-box.correct { background: #E8F8ED; color: #1C7A3A; }
+.explanation-box.wrong { background: #FFF0F0; color: #C0392B; }
+.exp-icon { font-weight: 700; font-size: 15px; flex-shrink: 0; margin-top: 2px; }
+.exp-content {}
+.exp-grammar { font-weight: 700; margin-bottom: 4px; }
+.exp-translation {
+font-size: 12px;
+margin-top: 6px;
+padding-top: 6px;
+border-top: 1px solid rgba(0,0,0,0.08);
+color: inherit;
+opacity: 0.85;
+}
+
+.next-btn {
+width: 100%;
+padding: 15px 0;
+background: #007AFF;
+color: #fff;
+border: none;
+border-radius: 14px;
+font-size: 16px;
+font-weight: 600;
+cursor: pointer;
+transition: opacity 0.15s;
+}
+.next-btn:hover { opacity: 0.9; }
+.back-btn {
+width: 100%;
+padding: 12px 0;
+background: transparent;
+color: #8E8E93;
+border: none;
+font-size: 14px;
+cursor: pointer;
+margin-top: 8px;
+}
+
+/* ── RESULT ── */
+.result-card {
+background: #fff;
+border-radius: 20px;
+padding: 28px 20px;
+box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+.result-emoji { font-size: 52px; text-align: center; margin-bottom: 8px; }
+.result-score { font-size: 52px; font-weight: 800; text-align: center; color: #1C1C1E; }
+.result-label { font-size: 15px; color: #8E8E93; text-align: center; margin-bottom: 24px; }
+.result-actions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.btn-primary {
+width: 100%;
+padding: 15px;
+background: #007AFF;
+color: #fff;
+border: none;
+border-radius: 14px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+}
+.btn-secondary {
+width: 100%;
+padding: 15px;
+background: #F2F2F7;
+color: #1C1C1E;
+border: none;
+border-radius: 14px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+}
+.btn-danger {
+width: 100%;
+padding: 15px;
+background: #FFF0F0;
+color: #FF3B30;
+border: none;
+border-radius: 14px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+}
+.review-list { display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; }
+.review-item {
+padding: 12px 14px;
+background: #F9F9F9;
+border-radius: 10px;
+border-left: 3px solid #ccc;
+}
+.review-item.correct { border-left-color: #34C759; }
+.review-item.wrong { border-left-color: #FF3B30; }
+.review-sentence { font-size: 14px; color: #1C1C1E; margin-bottom: 4px; font-weight: 500; }
+.review-translation { font-size: 12px; color: #636366; margin-bottom: 4px; }
+.review-wrong { font-size: 12px; color: #FF3B30; margin-bottom: 3px; }
+.review-exp { font-size: 12px; color: #636366; line-height: 1.5; }
+.section-title { font-size: 12px; font-weight: 600; color: #8E8E93; margin-bottom: 12px; letter-spacing: 0.5px; }
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ──────────── ために vs ように ────────────
+  {
+    id: 1, category: "ために vs ように",
+    sentence: "日本語が上手になる（　）、毎日練習している。",
+    translation: "为了日语变好，每天在练习。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "前接可能／状态动词「なる」",
+    grammar: "可能・状態動詞＋ように",
+    explanation: "「なる」是状态变化动词，不表示意志，所以用「ように」表示以该状态为目标。"
+  },
+  {
+    id: 2, category: "ために vs ように",
+    sentence: "健康を保つ（　）、毎日運動している。",
+    translation: "为了保持健康，每天运动。",
+    answer: "ために",
+    choices: ["ために", "ように"],
+    hint: "前接意志动词「保つ」",
+    grammar: "意志動詞＋ために",
+    explanation: "「保つ」是意志动词，说话人主动决定，用「ために」表示明确目的。"
+  },
+  {
+    id: 3, category: "ために vs ように",
+    sentence: "風邪をひかない（　）、手をよく洗う。",
+    translation: "为了不感冒，认真洗手。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "前接ない形",
+    grammar: "ない形＋ように",
+    explanation: "ない形接「ように」，表示努力使某事不发生。"
+  },
+  {
+    id: 4, category: "ために vs ように",
+    sentence: "試験に合格する（　）、毎日勉強した。",
+    translation: "为了通过考试，每天学习。",
+    answer: "ために",
+    choices: ["ために", "ように"],
+    hint: "前接意志动词「合格する」",
+    grammar: "意志動詞＋ために",
+    explanation: "「合格する」是说话人有意志实现的目标，用「ために」。"
+  },
+  {
+    id: 5, category: "ために vs ように",
+    sentence: "漢字が書ける（　）、毎日練習している。",
+    translation: "为了能写汉字，每天练习。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "前接可能动词「書ける」",
+    grammar: "可能動詞＋ように",
+    explanation: "可能动词接「ように」，表示以获得某种能力为目标。"
+  },
+  {
+    id: 6, category: "ために vs ように",
+    sentence: "もっとよく聞こえる（　）、前の席に座った。",
+    translation: "为了能听得更清楚，坐到了前面的座位。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "「聞こえる」是可能动词",
+    grammar: "可能動詞＋ように",
+    explanation: "「聞こえる」本身就是可能形式，接「ように」表示以该状态为目标。"
+  },
+  {
+    id: 7, category: "ために vs ように",
+    sentence: "夢を実現する（　）、諦めずに努力し続けた。",
+    translation: "为了实现梦想，不放弃地持续努力。",
+    answer: "ために",
+    choices: ["ために", "ように"],
+    hint: "前接意志动词「実現する」",
+    grammar: "意志動詞＋ために",
+    explanation: "「実現する」是意志动词，明确的目的用「ために」。"
+  },
+  {
+    id: 8, category: "ために vs ように",
+    sentence: "遅刻しない（　）、アラームを三つセットした。",
+    translation: "为了不迟到，设置了三个闹钟。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "前接ない形",
+    grammar: "ない形＋ように",
+    explanation: "ない形接「ように」，努力避免迟到这件事发生。"
+  },
+  {
+    id: 9, category: "ために vs ように",
+    sentence: "子供が安心して遊べる（　）、公園を整備した。",
+    translation: "为了让孩子能安心玩耍，整修了公园。",
+    answer: "ように",
+    choices: ["ために", "ように"],
+    hint: "前接可能动词「遊べる」",
+    grammar: "可能動詞＋ように",
+    explanation: "「遊べる」是可能动词，以实现某种状态为目标，用「ように」。"
+  },
+  {
+    id: 10, category: "ために vs ように",
+    sentence: "将来に備える（　）、今から貯金している。",
+    translation: "为了应对未来，从现在开始存钱。",
+    answer: "ために",
+    choices: ["ために", "ように"],
+    hint: "前接意志动词「備える」",
+    grammar: "意志動詞＋ために",
+    explanation: "「備える」是主动的意志行为，明确的目的用「ために」。"
+  },
+
+  // ──────────── あげる／くれる／もらう ────────────
+  {
+    id: 11, category: "授受動詞",
+    sentence: "私は友達にプレゼントを（　）。",
+    translation: "我送了礼物给朋友。",
+    answer: "あげた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "主语是「私」，给出方向是→朋友",
+    grammar: "私→他人：あげる",
+    explanation: "「あげる」用于说话人（私）给予他人的情况，方向是从自己出发向外。"
+  },
+  {
+    id: 12, category: "授受動詞",
+    sentence: "友達が私にプレゼントを（　）。",
+    translation: "朋友给了我礼物。",
+    answer: "くれた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "主语是朋友，给予方向→我",
+    grammar: "他人→私：くれる",
+    explanation: "「くれる」用于他人给予说话人（私）的情况，表示对方的恩惠。"
+  },
+  {
+    id: 13, category: "授受動詞",
+    sentence: "私は友達にプレゼントを（　）。",
+    translation: "我从朋友那里收到了礼物。",
+    answer: "もらった",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "主语是「私」，从朋友那里获得",
+    grammar: "私が他人から：もらう",
+    explanation: "「もらう」表示说话人从他人那里得到了某物，着眼点在接受方（私）。"
+  },
+  {
+    id: 14, category: "授受動詞",
+    sentence: "田中さんは山田さんに本を（　）。",
+    translation: "田中给了山田一本书。",
+    answer: "あげた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "第三方之间的给予，与「私」无关",
+    grammar: "第三者→第三者：あげる",
+    explanation: "第三方之间的给予用「あげる」，不涉及说话人。"
+  },
+  {
+    id: 15, category: "授受動詞",
+    sentence: "先生が私に参考書を（　）。",
+    translation: "老师给了我参考书。",
+    answer: "くれた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "给予方向是老师→私",
+    grammar: "他人→私：くれる",
+    explanation: "「くれる」用于他人（含长辈）给予说话人的情况。"
+  },
+  {
+    id: 16, category: "授受動詞",
+    sentence: "私は先生に参考書を（　）。",
+    translation: "我从老师那里得到了参考书。",
+    answer: "もらった",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "私が受け取る、从老师那里",
+    grammar: "私が他人から：もらう",
+    explanation: "「もらう」强调说话人接收，与「くれる」意思相近但视角不同——「もらう」以自己为主语。"
+  },
+
+  // ──────────── てあげる／てくれる／てもらう ────────────
+  {
+    id: 17, category: "〜てあげる／くれる／もらう",
+    sentence: "私は弟に宿題を教えて（　）。",
+    translation: "我教了弟弟作业。",
+    answer: "あげた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "私→弟弟，施恩方向向外",
+    grammar: "私が他人に〜てあげる",
+    explanation: "「てあげる」表示说话人为他人做某事，方向从自己出发。"
+  },
+  {
+    id: 18, category: "〜てあげる／くれる／もらう",
+    sentence: "母が私に料理を作って（　）。",
+    translation: "妈妈给我做了饭。",
+    answer: "くれた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "妈妈→私，恩惠朝向自己",
+    grammar: "他人が私に〜てくれる",
+    explanation: "「てくれる」表示他人为说话人做某事，带有感谢的语气。"
+  },
+  {
+    id: 19, category: "〜てあげる／くれる／もらう",
+    sentence: "私は先生に論文を見て（　）。",
+    translation: "我请老师帮我看了论文。",
+    answer: "もらった",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "私が先生に依頼して受け取る",
+    grammar: "私が他人に〜てもらう",
+    explanation: "「てもらう」表示说话人请求他人做某事，自己是受益者。"
+  },
+  {
+    id: 20, category: "〜てあげる／くれる／もらう",
+    sentence: "友達が駅まで送って（　）。",
+    translation: "朋友送我到了车站。",
+    answer: "くれた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "朋友为「私」做了某事",
+    grammar: "他人が私に〜てくれる",
+    explanation: "「てくれる」用于他人自发地为说话人做某事，表示感谢。"
+  },
+  {
+    id: 21, category: "〜てあげる／くれる／もらう",
+    sentence: "私は彼女のために花を買って（　）。",
+    translation: "我为她买了花。",
+    answer: "あげた",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "私が彼女のために行動",
+    grammar: "私が他人に〜てあげる",
+    explanation: "「てあげる」表示说话人为他人采取行动，施恩方向从自己向外。"
+  },
+  {
+    id: 22, category: "〜てあげる／くれる／もらう",
+    sentence: "医者に薬を処方して（　）。",
+    translation: "我请医生给我开了药。",
+    answer: "もらった",
+    choices: ["あげた", "くれた", "もらった"],
+    hint: "私が医者に依頼して受け取る",
+    grammar: "私が他人に〜てもらう",
+    explanation: "「てもらう」表示说话人拜托医生做某事，强调自己是受益方。"
+  },
+
+  // ──────────── 敬语授受动词 ────────────
+  {
+    id: 23, category: "敬語の授受動詞",
+    sentence: "先生に本を貸して（　）、ありがとうございました。",
+    translation: "谢谢老师把书借给了我。",
+    answer: "いただき",
+    choices: ["いただき", "くださり", "さしあげ"],
+    hint: "私が目上の人からもらう→いただく",
+    grammar: "目上の人から〜ていただく",
+    explanation: "「いただく」是「もらう」的敬语，用于说话人从长辈/上级那里得到恩惠时。"
+  },
+  {
+    id: 24, category: "敬語の授受動詞",
+    sentence: "先生が私に本を貸して（　）、ありがとうございました。",
+    translation: "老师把书借给了我，非常感谢。",
+    answer: "くださり",
+    choices: ["いただき", "くださり", "さしあげ"],
+    hint: "目上の人が私にしてくれる→くださる",
+    grammar: "目上の人が〜てくださる",
+    explanation: "「くださる」是「くれる」的敬语，用于长辈/上级为说话人做某事。"
+  },
+  {
+    id: 25, category: "敬語の授受動詞",
+    sentence: "お客様にお茶をお持ちして（　）。",
+    translation: "我为客人端了茶。",
+    answer: "さしあげ",
+    choices: ["いただき", "くださり", "さしあげ"],
+    hint: "私が目上の人にあげる→さしあげる",
+    grammar: "私が目上の人に〜てさしあげる",
+    explanation: "「さしあげる」是「あげる」的敬语，用于说话人为尊贵的对方做某事。"
+  },
+  {
+    id: 26, category: "敬語の授受動詞",
+    sentence: "部長にレポートを確認して（　）ました。",
+    translation: "我请部长确认了报告。",
+    answer: "いただき",
+    choices: ["いただき", "くださり", "さしあげ"],
+    hint: "私が目上の人に依頼する",
+    grammar: "目上の人に〜ていただく",
+    explanation: "请求上级做某事时用「ていただく」，是「てもらう」的敬语形式。"
+  },
+  {
+    id: 27, category: "敬語の授受動詞",
+    sentence: "社長が新入社員に会社を案内して（　）。",
+    translation: "社长为新员工介绍了公司。",
+    answer: "くださり",
+    choices: ["いただき", "くださり", "さしあげ"],
+    hint: "目上の人が新人のためにしてくれる",
+    grammar: "目上の人が〜てくださる",
+    explanation: "「くださる」用于地位高者为他人做某事，强调对方的恩惠。"
+  },
+
+  // ──────────── ことになっている ────────────
+  {
+    id: 28, category: "〜ことになっている",
+    sentence: "ここではタイムカードを押す（　）。",
+    translation: "这里规定要打卡。",
+    answer: "ことになっている",
+    choices: ["ことになっている", "ことにしている", "ようになっている"],
+    hint: "外部规定，非个人决定",
+    grammar: "規則・制度：〜ことになっている",
+    explanation: "「ことになっている」表示某种规定或制度已存在，不是说话人的个人决定。"
+  },
+  {
+    id: 29, category: "〜ことになっている",
+    sentence: "毎朝6時に起きる（　）。（自分で決めた習慣）",
+    translation: "（自己决定的习惯）我规定自己每天早上6点起床。",
+    answer: "ことにしている",
+    choices: ["ことになっている", "ことにしている", "ようになっている"],
+    hint: "自己决定的习惯",
+    grammar: "個人の決意：〜ことにしている",
+    explanation: "「ことにしている」表示说话人自己决定并坚持的习惯，与外部规定的「ことになっている」相对。"
+  },
+  {
+    id: 30, category: "〜ことになっている",
+    sentence: "この建物では禁煙（　）います。",
+    translation: "本楼规定禁烟。",
+    answer: "ことになって",
+    choices: ["ことになって", "ことにして", "ようになって"],
+    hint: "建筑物的规定",
+    grammar: "規則：〜ことになっている",
+    explanation: "建筑物的禁烟规定属于外部制度，用「ことになっている」。"
+  }
+];
+
+// ── STATE ──
+let state = {
+  view: "menu",         // menu | drill | result
+  mode: "all",          // all | category | wrong
+  modeLabel: "",
+  questions: [],
+  current: 0,
+  selected: null,
+  showResult: false,
+  correctCount: 0,
+  wrongCount: 0,
+  answers: [],
+  wrongIds: JSON.parse(localStorage.getItem("wrongIds") || "[]"),
+};
+
+function saveWrongIds() {
+  localStorage.setItem("wrongIds", JSON.stringify([...new Set(state.wrongIds)]));
+}
+
+function startDrill(questions, label) {
+  const shuffled = [...questions].sort(() => Math.random() - 0.5);
+  state = {
+    ...state,
+    view: "drill",
+    modeLabel: label,
+    questions: shuffled,
+    current: 0,
+    selected: null,
+    showResult: false,
+    correctCount: 0,
+    wrongCount: 0,
+    answers: [],
+  };
+  render();
+}
+
+function handleSelect(choice) {
+  if (state.showResult) return;
+  const q = state.questions[state.current];
+  const correct = choice === q.answer;
+  state.selected = choice;
+  state.showResult = true;
+  if (correct) {
+    state.correctCount++;
+    state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+  } else {
+    state.wrongCount++;
+    if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+  }
+  saveWrongIds();
+  state.answers.push({ correct, choice, question: q });
+  render();
+}
+
+function handleNext() {
+  if (state.current + 1 >= state.questions.length) {
+    state.view = "result";
+  } else {
+    state.current++;
+    state.selected = null;
+    state.showResult = false;
+  }
+  render();
+}
+
+// ── RENDER ──
+function render() {
+  const app = document.getElementById("app");
+  if (state.view === "menu") app.innerHTML = renderMenu();
+  else if (state.view === "drill") app.innerHTML = renderDrill();
+  else if (state.view === "result") app.innerHTML = renderResult();
+  bindEvents();
+}
+
+function renderMenu() {
+  const categories = [...new Set(ALL_QUESTIONS.map(q => q.category))];
+  const wrongCount = state.wrongIds.length;
+
+  return `<div class="menu-card">
+    <div class="menu-title">日本語文法練習</div>
+    <div class="menu-sub">N3–N2 · ${ALL_QUESTIONS.length} 道题</div>
+
+    ${wrongCount > 0 ? `<div class="wrong-count-banner">⚠ 错题本中有 ${wrongCount} 道题待复习</div>` : ""}
+
+    <div class="menu-section-label">模式</div>
+    <button class="menu-btn" onclick="startDrill(ALL_QUESTIONS, '全部题目')">
+      全部题目 <span class="badge">${ALL_QUESTIONS.length} 题</span>
+    </button>
+    <button class="menu-btn" onclick="startWrongMode()" ${wrongCount === 0 ? 'disabled style="opacity:0.4"' : ''}>
+      错题模式 <span class="badge red">${wrongCount} 题</span>
+    </button>
+
+    <div class="menu-section-label">按分类练习</div>
+    ${categories.map(cat => {
+      const qs = ALL_QUESTIONS.filter(q => q.category === cat);
+      const colors = ["blue", "green", "orange", ""];
+      const color = cat.includes("ために") ? "" : cat.includes("授受") ? "green" : cat.includes("敬語") ? "orange" : "";
+      return `<button class="menu-btn" onclick="startDrill(ALL_QUESTIONS.filter(q=>q.category==='${cat}'), '${cat}')">
+        ${cat} <span class="badge ${color}">${qs.length} 题</span>
+      </button>`;
+    }).join("")}
+  </div>`;
+}
+
+function startWrongMode() {
+  const qs = ALL_QUESTIONS.filter(q => state.wrongIds.includes(q.id));
+  if (qs.length === 0) return;
+  startDrill(qs, "错题模式");
+}
+
+function renderDrill() {
+  const q = state.questions[state.current];
+  const pct = (state.current / state.questions.length) * 100;
+
+  let blankHtml = "";
+  if (state.showResult) {
+    const cls = state.selected === q.answer ? "correct" : "wrong";
+    blankHtml = `<span class="blank ${cls}">${q.answer}</span>`;
+  } else {
+    blankHtml = `<span class="blank">　　　</span>`;
+  }
+  const parts = q.sentence.split("（　）");
+  const sentenceHtml = parts[0] + blankHtml + (parts[1] || "");
+
+  const choicesHtml = q.choices.map(c => {
+    let cls = "";
+    if (state.showResult) {
+      if (c === q.answer) cls = "show-correct";
+      if (c === state.selected && c !== q.answer) cls = "selected-wrong";
+    }
+    return `<button class="choice-btn ${cls}" onclick="handleSelect('${c}')" ${state.showResult ? "disabled" : ""}>${c}</button>`;
+  }).join("");
+
+  const expHtml = state.showResult ? `
+    <div class="explanation-box ${state.selected === q.answer ? 'correct' : 'wrong'}">
+      <span class="exp-icon">${state.selected === q.answer ? "✓" : "✗"}</span>
+      <div class="exp-content">
+        <div class="exp-grammar">【${q.grammar}】</div>
+        <div>${q.explanation}</div>
+        <div class="exp-translation">📖 ${q.translation}</div>
+      </div>
+    </div>` : "";
+
+  return `<div class="drill-card">
+    <div class="drill-header">
+      <span class="drill-mode-label">${state.modeLabel}</span>
+      <span class="drill-progress-text">${state.current + 1} / ${state.questions.length}</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="score-row">
+      <span class="score-chip correct">✓ ${state.correctCount}</span>
+      <span class="score-chip wrong">✗ ${state.wrongCount}</span>
+    </div>
+    <div class="question-box">
+      <div class="sentence">${sentenceHtml}</div>
+    </div>
+    ${!state.showResult ? `<div class="translation-hint">（翻译在答题后显示）</div>` : ""}
+    <div class="choices">${choicesHtml}</div>
+    ${!state.showResult ? `<div class="hint-box">💡 ${q.hint}</div>` : ""}
+    ${expHtml}
+    ${state.showResult ? `<button class="next-btn" onclick="handleNext()">${state.current + 1 >= state.questions.length ? "查看结果 →" : "下一题 →"}</button>` : ""}
+    <button class="back-btn" onclick="goMenu()">← 返回菜单</button>
+  </div>`;
+}
+
+function renderResult() {
+  const total = state.questions.length;
+  const score = state.correctCount;
+  const pct = Math.round(score / total * 100);
+  const emoji = pct >= 80 ? "🎉" : pct >= 60 ? "👍" : "📖";
+  const label = pct >= 80 ? "掌握得很好！" : pct >= 60 ? "不错，继续加油！" : "再多练习一下吧～";
+
+  const reviewHtml = state.answers.map(a => `
+    <div class="review-item ${a.correct ? 'correct' : 'wrong'}">
+      <div class="review-sentence">${a.question.sentence.replace("（　）", `「${a.question.answer}」`)}</div>
+      <div class="review-translation">${a.question.translation}</div>
+      ${!a.correct ? `<div class="review-wrong">你选了「${a.choice}」→ 正解：「${a.question.answer}」</div>` : ""}
+      <div class="review-exp">${a.question.explanation}</div>
+    </div>`).join("");
+
+  const wrongNow = state.wrongIds.length;
+
+  return `<div class="result-card">
+    <div class="result-emoji">${emoji}</div>
+    <div class="result-score">${score} / ${total}</div>
+    <div class="result-label">${label}</div>
+    <div class="result-actions">
+      <button class="btn-primary" onclick="startDrill(state.questions, state.modeLabel)">再练一次</button>
+      ${wrongNow > 0 ? `<button class="btn-danger" onclick="startWrongMode()">错题模式（${wrongNow} 题）</button>` : ""}
+      <button class="btn-secondary" onclick="goMenu()">返回菜单</button>
+    </div>
+    <div class="section-title">本次答题回顾</div>
+    <div class="review-list">${reviewHtml}</div>
+  </div>`;
+}
+
+function goMenu() {
+  state.view = "menu";
+  render();
+}
+
+function bindEvents() {}
+
+render();
+</script>
+
+</body>
+</html>
